@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+counter=0
+limit=$1
+
+if [[ $limit =~ ^[0-9]+$ ]]; then
+    while ((counter < limit)); do
+        echo "the number is $counter"
+        ((counter++))
+    done
+else
+    echo "this is not a number"
+fi

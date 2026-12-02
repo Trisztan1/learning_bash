@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+main() {
+    local i=0
+    local limit=$1
+    if [[ $limit =~ ^[0-9]+$ ]]; then
+        while ((i <= limit)); do
+            echo "$i"
+            ((i++))
+        done
+
+        exit 0
+    else
+        echo "$limit is not a number, try again"
+        exit 1
+    fi
+}
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi

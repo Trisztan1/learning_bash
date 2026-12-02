@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+# because the pipe creates a subsheal the outer i variable does get updated
+# so we need to use process substitution here
+i=0
+grep d /usr/share/dict/words | while read -r word; do
+    echo "$i. $word"
+    ((i++))
+done
+
+echo "found $i words"

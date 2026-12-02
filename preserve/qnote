@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+
+shopt -s extglob
+main() {
+    local path=$1
+    local save_status
+    local line
+    local u_input
+
+    if [[ -z $path ]]; then
+        echo "[error] path missing"
+        exit 1
+    fi
+
+    while true; do
+        read -r line
+        case "$line" in
+        *:wq*)
+            u_input+="${line/:wq/}"
+            savefile "$path" "$u_input"
+            save_status=true
+            break
+            ;;
+        *:w*)
+            u_input+="${line/:w/}"
+            savefile "$path" "$u_input"
+            save_status=true
+            continue
+            ;;
+        *:q*)
+            u_input+="${line/:q/}"
+            save_status=false
+            break
+            ;;
+        *)
+            u_input+="$line"$'\n'
+            ;;
+        esac
+    done
+    # you need to turn up extended globing for this, and we did that in the third line
+    u_input="${u_input%%*([[:space:]])}"
+    save_status_check "$save_status" "$path" "$u_input"
+}
+
+# FROM HERE ON THERE ARE FUNCTIONS ONLY
+
+savefile() {
+    local path=$1
+    local file=$2
+
+    echo "$file" >>"$path"
+}
+
+save_status_check() {
+    local save_status=$1
+    local path=$2
+    local file=$3
+    local answer
+
+    if [[ $save_status == true ]]; then
+        echo "succesfuly saved to $path"
+    else
+        echo "you did not save to the $path"
+        read -p "Do you want to save this file [y/n] " -r answer
+
+        if [[ "$answer" == "y" ]]; then
+            echo "Saving file"
+            savefile "$path" "$file"
+        elif [[ "$answer" == "n" ]]; then
+            echo "Okay"
+        else
+            echo "[error]: $answer is not recognized"
+            exit 1
+        fi
+
+    fi
+}
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi

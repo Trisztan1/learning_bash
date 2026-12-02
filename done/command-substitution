@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+thing=$(whoami)
+
+echo "I am $thing"
